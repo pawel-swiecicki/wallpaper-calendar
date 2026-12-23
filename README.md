@@ -1,0 +1,54 @@
+# Kalendarz na tapecie
+
+Mała aplikacja dla Windows, która rysuje kalendarz bieżącego miesiąca na wybranym obrazie i ustawia go jako tapetę pulpitu. Oryginalny plik pozostaje bez zmian.
+
+![Okno aplikacji z podglądem tapety i listą szablonów](docs/okno.png)
+
+## Co potrafi
+
+- Sześć szablonów o różnym położeniu i układzie, z podglądem na wybranym obrazie.
+- Obsługa wielu ekranów: jedna tapeta na wszystkich albo osobny obraz i szablon na każdym.
+- Codzienne odświeżanie: zaznacza dzisiejszy dzień, a z nowym miesiącem rysuje nowy kalendarz.
+- Polskie święta ustawowo wolne od pracy na czerwono, także ruchome.
+- Lista świąt z datami i nazwami.
+
+![Sześć szablonów kalendarza](docs/szablony.jpg)
+
+## Wymagania
+
+- Windows 10 lub 11 (64-bitowy). Aplikacja była sprawdzana na Windows 11.
+- [.NET 10](https://dotnet.microsoft.com/download/dotnet/10.0): SDK do zbudowania, a do samego uruchamiania wystarczy Desktop Runtime.
+
+## Budowanie
+
+```powershell
+git clone https://github.com/pawel-swiecicki/wallpaper-calendar.git
+cd wallpaper-calendar
+dotnet publish src -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -o app
+```
+
+Gotowy program to `app\KalendarzNaTapecie.exe`.
+
+## Używanie
+
+1. Wybierz obraz przyciskiem albo przeciągnij go do okna.
+2. Wybierz szablon, ekran i opcje kalendarza.
+3. Kliknij **Ustaw jako tapetę**. Dopiero wtedy zapisują się także opcje.
+
+## Codzienne odświeżanie
+
+Aplikacja nie działa w tle. Gdy opcja jest włączona, dodaje do Harmonogramu zadań Windows zadanie `KalendarzNaTapecie-<użytkownik>`, które uruchamia ją na chwilę po północy i po zalogowaniu.
+
+- Nie przenoś ani nie usuwaj programu i oryginalnego obrazu. Jeśli je przeniesiesz, ustaw tapetę ponownie.
+- Tapety zmienionej ręcznie w Windows odświeżanie nie nadpisuje.
+- Żeby wyłączyć odświeżanie, odznacz opcję i ustaw tapetę ponownie na wszystkich ekranach. Zrób to także przed usunięciem programu, bo wtedy znika też zadanie.
+
+Ustawienia, wygenerowane tapety i opis ostatniego błędu odświeżania (`ostatni-blad.txt`) są w folderze `%LOCALAPPDATA%\KalendarzNaTapecie`.
+
+## Własny szablon
+
+Szablony są w pliku [src/CalendarTemplates.cs](src/CalendarTemplates.cs). Dopisz metodę rysującą i dodaj ją do listy `CalendarTemplates.All`, a pojawi się w oknie aplikacji.
+
+## Licencja
+
+[MIT](LICENSE)
