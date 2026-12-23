@@ -15,10 +15,16 @@ Mała aplikacja dla Windows, która rysuje kalendarz bieżącego miesiąca na wy
 
 ![Osiem szablonów kalendarza](docs/szablony.jpg)
 
+## Pobieranie
+
+Gotowy program `KalendarzNaTapecie.exe` jest na stronie [najnowszego wydania](https://github.com/pawel-swiecicki/wallpaper-calendar/releases/latest). Nie wymaga instalacji: zapisz go w stałym folderze i uruchom.
+
+Plik nie jest podpisany cyfrowo, więc przy pierwszym uruchomieniu Windows może pokazać ostrzeżenie SmartScreen.
+
 ## Wymagania
 
 - Windows 10 lub 11 (64-bitowy). Aplikacja była sprawdzana na Windows 11.
-- [.NET 10](https://dotnet.microsoft.com/download/dotnet/10.0): SDK do zbudowania, a do samego uruchamiania wystarczy Desktop Runtime.
+- [.NET 10](https://dotnet.microsoft.com/download/dotnet/10.0): do uruchamiania .NET Desktop Runtime (x64), a do budowania SDK.
 
 ## Budowanie
 
