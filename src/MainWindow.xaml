@@ -1,7 +1,7 @@
 <Window x:Class="WallpaperCalendar.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Kalendarz na tapecie" Width="1120" Height="760" MinWidth="820" MinHeight="560"
+        Title="Kalendarz na tapecie" Width="1120" Height="820" MinWidth="820" MinHeight="680"
         WindowStartupLocation="CenterScreen" AllowDrop="True" Drop="OnDrop">
     <Grid Margin="20">
         <Grid.RowDefinitions>
@@ -21,11 +21,69 @@
         </DockPanel>
 
         <DockPanel Grid.Row="1" Margin="0,0,20,0">
-            <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
-                <CheckBox x:Name="DailyBox" Content="_Odświeżaj codziennie i zaznaczaj dzisiejszy dzień" Checked="OnCalendarOptionChanged" Unchecked="OnCalendarOptionChanged"/>
-                <CheckBox x:Name="HolidaysBox" Content="Zaznaczaj polskie święta na _czerwono" Checked="OnCalendarOptionChanged" Unchecked="OnCalendarOptionChanged"/>
-                <CheckBox x:Name="HolidayListBox" Content="Pokazuj _listę świąt z datami" Checked="OnCalendarOptionChanged" Unchecked="OnCalendarOptionChanged"/>
-            </StackPanel>
+            <WrapPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                <StackPanel Margin="0,0,30,0">
+                    <CheckBox x:Name="DailyBox" Content="_Odświeżaj codziennie i zaznaczaj dzisiejszy dzień" Checked="OnCalendarOptionChanged" Unchecked="OnCalendarOptionChanged"/>
+                    <CheckBox x:Name="HolidaysBox" Content="Zaznaczaj _polskie święta" Checked="OnCalendarOptionChanged" Unchecked="OnCalendarOptionChanged"/>
+                    <CheckBox x:Name="HolidayListBox" Content="Pokazuj _listę świąt z datami" Checked="OnCalendarOptionChanged" Unchecked="OnCalendarOptionChanged"/>
+                </StackPanel>
+                <StackPanel x:Name="StylePanel" Width="370">
+                    <UniformGrid Columns="2">
+                        <Button x:Name="TextButton" Click="OnChooseColor" Margin="0,0,4,8" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Left" AutomationProperties.Name="Kolor: tekst">
+                            <StackPanel Orientation="Horizontal">
+                                <Border x:Name="TextSwatch" Width="18" Height="18" CornerRadius="4" BorderThickness="1" BorderBrush="Gray"/>
+                                <AccessText Text="_Tekst" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="HolidayButton" Click="OnChooseColor" Margin="4,0,0,8" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Left" AutomationProperties.Name="Kolor: niedziele i święta">
+                            <StackPanel Orientation="Horizontal">
+                                <Border x:Name="HolidaySwatch" Width="18" Height="18" CornerRadius="4" BorderThickness="1" BorderBrush="Gray"/>
+                                <AccessText Text="_Niedziele i święta" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="SaturdayButton" Click="OnChooseColor" Margin="0,0,4,8" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Left" AutomationProperties.Name="Kolor: soboty">
+                            <StackPanel Orientation="Horizontal">
+                                <Border x:Name="SaturdaySwatch" Width="18" Height="18" CornerRadius="4" BorderThickness="1" BorderBrush="Gray"/>
+                                <AccessText Text="_Soboty" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BackgroundButton" Click="OnChooseColor" Margin="4,0,0,8" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Left" AutomationProperties.Name="Kolor: tło">
+                            <StackPanel Orientation="Horizontal">
+                                <Border x:Name="BackgroundSwatch" Width="18" Height="18" CornerRadius="4" BorderThickness="1" BorderBrush="Gray"/>
+                                <AccessText Text="Tło" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </UniformGrid>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="40"/>
+                        </Grid.ColumnDefinitions>
+                        <Label Grid.Row="0" Content="P_rzezroczystość tła:" Target="{Binding ElementName=TransparencySlider}" VerticalAlignment="Center"/>
+                        <Slider x:Name="TransparencySlider" Grid.Row="0" Grid.Column="1" Margin="10,0" Maximum="100" SmallChange="1" LargeChange="10"
+                                IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center"
+                                ValueChanged="OnStyleSliderChanged" AutomationProperties.Name="Przezroczystość tła"/>
+                        <TextBlock Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right"
+                                   Text="{Binding Value, ElementName=TransparencySlider, StringFormat={}{0:0}%}"/>
+                        <Label Grid.Row="1" Content="Roz_mycie tła:" Target="{Binding ElementName=BlurSlider}" VerticalAlignment="Center"/>
+                        <Slider x:Name="BlurSlider" Grid.Row="1" Grid.Column="1" Margin="10,0" Maximum="100" SmallChange="1" LargeChange="10"
+                                IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center"
+                                ValueChanged="OnStyleSliderChanged" AutomationProperties.Name="Rozmycie tła"/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right"
+                                   Text="{Binding Value, ElementName=BlurSlider, StringFormat={}{0:0}%}"/>
+                    </Grid>
+                    <Button Content="Przywróć _domyślny wygląd" Margin="0,8,0,0" HorizontalAlignment="Right" Click="OnResetStyle"/>
+                </StackPanel>
+            </WrapPanel>
             <Image x:Name="Preview" VerticalAlignment="Top" HorizontalAlignment="Left"
                    RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Podgląd tapety"/>
         </DockPanel>

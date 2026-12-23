@@ -8,17 +8,18 @@ namespace WallpaperCalendar;
 
 /// <summary>Z czego powstała tapeta ekranu i czy odświeżać ją codziennie.</summary>
 public sealed record ScreenSettings(string ImagePath, string TemplateId, bool Daily,
-    bool MarkHolidays = false, bool ListHolidays = false)
+    bool MarkHolidays = false, bool ListHolidays = false, CalendarStyle? Style = null)
 {
     // Bez codziennego odświeżania zaznaczenie dnia nazajutrz byłoby błędne.
-    public CalendarOptions ToOptions() => new(MarkToday: Daily, MarkHolidays, ListHolidays);
+    public CalendarOptions ToOptions() => new(MarkToday: Daily, MarkHolidays, ListHolidays, Style);
 }
 
 /// <param name="ImagePath">Ostatnio użyty obraz.</param>
 /// <param name="Screens">Ustawienia ekranów według ich ścieżek systemowych.</param>
 public sealed record Settings(
     string? ImagePath = null, string? TemplateId = null, bool Daily = true,
-    bool MarkHolidays = true, bool ListHolidays = false, Dictionary<string, ScreenSettings>? Screens = null);
+    bool MarkHolidays = true, bool ListHolidays = false, Dictionary<string, ScreenSettings>? Screens = null,
+    CalendarStyle? Style = null);
 
 /// <summary>
 /// Folder aplikacji z ustawieniami i wygenerowanymi tapetami. To nie %TEMP%, bo czyszczenie dysku
@@ -43,7 +44,7 @@ public static class WallpaperStore
             screens[monitor.DevicePath] = screen;
         }
         SaveSettings(new Settings(screen.ImagePath, screen.TemplateId, screen.Daily,
-            screen.MarkHolidays, screen.ListHolidays, screens));
+            screen.MarkHolidays, screen.ListHolidays, screens, screen.Style));
 
         if (screens.Values.Any(s => s.Daily)) DailyTask.Register();
         else DailyTask.Unregister();

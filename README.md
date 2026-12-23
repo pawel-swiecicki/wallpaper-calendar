@@ -10,8 +10,9 @@ Mała aplikacja dla Windows, która rysuje kalendarz bieżącego miesiąca na wy
 - Widok jednego miesiąca, trzech miesięcy (poprzedni, bieżący i następny) albo całego roku.
 - Obsługa wielu ekranów: jedna tapeta na wszystkich albo osobny obraz i szablon na każdym.
 - Codzienne odświeżanie: zaznacza dzisiejszy dzień, a z nowym miesiącem rysuje nowy kalendarz.
-- Polskie święta ustawowo wolne od pracy na czerwono, także ruchome.
+- Polskie święta ustawowo wolne od pracy w osobnym kolorze, także ruchome.
 - Lista świąt z datami i nazwami.
+- Własne kolory tekstu, niedziel i świąt, sobót oraz tła, a także przezroczystość i rozmycie tła.
 
 ![Osiem szablonów kalendarza](docs/szablony.jpg)
 
@@ -39,7 +40,7 @@ Gotowy program to `app\KalendarzNaTapecie.exe`.
 ## Używanie
 
 1. Wybierz obraz przyciskiem albo przeciągnij go do okna.
-2. Wybierz szablon, ekran i opcje kalendarza.
+2. Wybierz szablon, ekran, opcje i wygląd kalendarza.
 3. Kliknij **Ustaw jako tapetę**. Dopiero wtedy zapisują się także opcje.
 
 ## Codzienne odświeżanie

@@ -8,7 +8,8 @@ namespace WallpaperCalendar;
 public sealed record CalendarTemplate(string Id, string Name, Action<CalendarCanvas> Draw);
 
 /// <summary>Co kalendarz ma dodatkowo pokazywać.</summary>
-public sealed record CalendarOptions(bool MarkToday = false, bool MarkHolidays = false, bool ListHolidays = false);
+public sealed record CalendarOptions(bool MarkToday = false, bool MarkHolidays = false, bool ListHolidays = false,
+    CalendarStyle? Style = null);
 
 public static class CalendarTemplates
 {
@@ -33,8 +34,8 @@ public static class CalendarTemplates
         double h = title + grid + list + 2 * pad;
         double x = c.Area.Right - w - 40 * u, y = c.Area.Bottom - h - 40 * u;
 
-        c.Panel(new Rect(x, y, w, h), 22 * u, 0.62);
-        c.Text(c.MonthName, 28 * u, FontWeights.SemiBold, c.White, x + pad + 12 * u, y + pad + 16 * u, TextAlignment.Left);
+        c.Panel(new Rect(x, y, w, h), 22 * u);
+        c.Text(c.MonthName, 28 * u, FontWeights.SemiBold, c.TextBrush, x + pad + 12 * u, y + pad + 16 * u, TextAlignment.Left);
         c.Text(c.Year, 28 * u, FontWeights.Light, c.Muted, x + w - pad - 12 * u, y + pad + 16 * u, TextAlignment.Right);
         c.Grid(x + pad, y + pad + title, cell, 42 * u, 19 * u);
         c.HolidayList(x + pad + 12 * u, y + pad + title + grid + 14 * u, 26 * u, 16 * u);
@@ -48,8 +49,8 @@ public static class CalendarTemplates
         double y = c.Area.Top + (c.Area.Height - blockH) / 2;
 
         // Panel sięga do krawędzi obrazu, także pod paskiem zadań.
-        c.Panel(new Rect(x, 0, c.Size.Width - x, c.Size.Height), 0, 0.6);
-        c.Text(c.MonthNumber, 150 * u, FontWeights.Light, c.White, cx, y + 75 * u, TextAlignment.Center);
+        c.Panel(new Rect(x, 0, c.Size.Width - x, c.Size.Height), 0);
+        c.Text(c.MonthNumber, 150 * u, FontWeights.Light, c.TextBrush, cx, y + 75 * u, TextAlignment.Center);
         c.Text($"{c.MonthName} {c.Year}", 27 * u, FontWeights.Normal, c.Muted, cx, y + 180 * u, TextAlignment.Center);
         c.Grid(cx - 3.5 * cell, y + 250 * u, cell, 54 * u, 21 * u);
         c.HolidayList(cx - 3.5 * cell + 14 * u, y + 280 * u + gridH, 32 * u, 18 * u);
@@ -63,7 +64,7 @@ public static class CalendarTemplates
         double number = Math.Min(24 * u, cell * 0.5), label = Math.Min(14 * u, cell * 0.36);
 
         c.Shade(new Rect(0, bottom - 300 * u, c.Size.Width, c.Size.Height - bottom + 300 * u));
-        c.Text($"{c.MonthName} {c.Year}", 42 * u, FontWeights.Light, c.White, x + cell * 0.25, bottom - 122 * u, TextAlignment.Left);
+        c.Text($"{c.MonthName} {c.Year}", 42 * u, FontWeights.Light, c.TextBrush, x + cell * 0.25, bottom - 122 * u, TextAlignment.Left);
         for (int day = 1; day <= c.Days; day++)
         {
             double cx = x + (day - 0.5) * cell;
@@ -80,8 +81,8 @@ public static class CalendarTemplates
         double gridH = c.GridHeight(row), h = 150 * u + gridH + c.HolidayListHeight(42 * u, 24 * u);
         double cx = c.Area.Left + c.Area.Width / 2, y = c.Area.Top + (c.Area.Height - h) / 2;
 
-        c.Dim(0.58);
-        c.Text($"{c.MonthName} {c.Year}", 72 * u, FontWeights.Light, c.White, cx, y + 45 * u, TextAlignment.Center);
+        c.Dim();
+        c.Text($"{c.MonthName} {c.Year}", 72 * u, FontWeights.Light, c.TextBrush, cx, y + 45 * u, TextAlignment.Center);
         c.Grid(cx - 3.5 * cell, y + 150 * u, cell, row, 34 * u);
         c.HolidayList(cx - 3.5 * cell + 30 * u, y + 174 * u + gridH, 42 * u, 24 * u);
     }
@@ -92,7 +93,7 @@ public static class CalendarTemplates
 
         double grid = c.GridHeight(38 * u), list = c.HolidayListHeight(28 * u, 14 * u);
         c.CornerShade(1050 * u, 760 * u + 1.5 * list);
-        c.Text(c.MonthName, 52 * u, FontWeights.Light, c.White, x, y + 32 * u, TextAlignment.Left);
+        c.Text(c.MonthName, 52 * u, FontWeights.Light, c.TextBrush, x, y + 32 * u, TextAlignment.Left);
         c.Text(c.Year, 20 * u, FontWeights.Normal, c.Muted, x + 2 * u, y + 82 * u, TextAlignment.Left);
         c.Grid(x - 12 * u, y + 120 * u, cell, 38 * u, 18 * u);
         c.HolidayList(x, y + 134 * u + grid, 28 * u, 17 * u);
@@ -106,8 +107,8 @@ public static class CalendarTemplates
         double top = c.Area.Top + 40 * u, h = c.Area.Height - 80 * u, title = 92 * u;
         double row = (h - title - 20 * u) / c.Days, size = Math.Min(20 * u, row * 0.68);
 
-        c.Panel(new Rect(x, top, w, h), 22 * u, 0.6);
-        c.Text(c.MonthName, 27 * u, FontWeights.SemiBold, c.White, x + 28 * u, top + 38 * u, TextAlignment.Left);
+        c.Panel(new Rect(x, top, w, h), 22 * u);
+        c.Text(c.MonthName, 27 * u, FontWeights.SemiBold, c.TextBrush, x + 28 * u, top + 38 * u, TextAlignment.Left);
         c.Text(c.Year, 17 * u, FontWeights.Normal, c.Muted, x + 28 * u, top + 68 * u, TextAlignment.Left);
         for (int day = 1; day <= c.Days; day++)
         {
@@ -115,7 +116,7 @@ public static class CalendarTemplates
             c.Day(day, size, x + 58 * u, y, TextAlignment.Right);
             c.Text(c.WeekdayName(day), size * 0.85, FontWeights.Normal, c.LabelBrush(day), x + 82 * u, y, TextAlignment.Left);
             if (list && c.Holidays.TryGetValue(day, out var name))
-                c.Text(name, size * 0.85, FontWeights.Normal, c.White, x + 122 * u, y, TextAlignment.Left);
+                c.Text(name, size * 0.85, FontWeights.Normal, c.TextBrush, x + 122 * u, y, TextAlignment.Left);
         }
     }
 
@@ -130,13 +131,13 @@ public static class CalendarTemplates
         double h = title + grid + list + 2 * pad;
         double left = c.Area.Left + (c.Area.Width - w) / 2, y = c.Area.Bottom - h - 40 * u;
 
-        c.Panel(new Rect(left, y, w, h), 22 * u, 0.62);
+        c.Panel(new Rect(left, y, w, h), 22 * u);
         for (int i = 0; i < months.Length; i++)
         {
             var month = months[i];
             double x = left + pad + i * (7 * cell + gap);
             month.Text($"{month.MonthName} {month.Year}", 25 * u, month == c ? FontWeights.SemiBold : FontWeights.Normal,
-                month == c ? c.White : c.Muted, x + 12 * u, y + pad + 16 * u, TextAlignment.Left);
+                month == c ? c.TextBrush : c.Muted, x + 12 * u, y + pad + 16 * u, TextAlignment.Left);
             month.Grid(x, y + pad + title, cell, row, 18 * u);
             month.HolidayList(x + 12 * u, y + pad + title + grid + 14 * u, 26 * u, 16 * u);
         }
@@ -160,13 +161,13 @@ public static class CalendarTemplates
         double u = Math.Min(c.Unit, Math.Min(c.Area.Width * 0.95 / w, c.Area.Height * 0.95 / h));
         double left = c.Area.Left + (c.Area.Width - w * u) / 2, top = c.Area.Top + (c.Area.Height - h * u) / 2;
 
-        c.Dim(0.62);
-        c.Text(c.Year, 62 * u, FontWeights.Light, c.White, left + 10 * u, top + 34 * u, TextAlignment.Left);
+        c.Dim();
+        c.Text(c.Year, 62 * u, FontWeights.Light, c.TextBrush, left + 10 * u, top + 34 * u, TextAlignment.Left);
         for (int i = 0; i < months.Length; i++)
         {
             double x = left + i % columns * (monthW + gapX) * u;
             double y = top + (heading + i / columns * (monthH + gapY)) * u;
-            c.Text(months[i].MonthName, 21 * u, FontWeights.SemiBold, c.White, x + 10 * u, y + 14 * u, TextAlignment.Left);
+            c.Text(months[i].MonthName, 21 * u, FontWeights.SemiBold, c.TextBrush, x + 10 * u, y + 14 * u, TextAlignment.Left);
             months[i].Grid(x, y + name * u, cell * u, row * u, 16.5 * u);
         }
 
@@ -196,11 +197,16 @@ public sealed class CalendarCanvas
     private readonly DateTime _firstDay;
     private readonly CalendarOptions _options;
     private readonly int _today; // 0: bez zaznaczenia
+    private readonly Color _background;
+    private readonly double _opacity;
+    private readonly ImageBrush? _blurred;
 
-    public CalendarCanvas(DrawingContext dc, Size size, Rect area, DateTime today, CalendarOptions options)
-        : this(dc, size, area, today, options, today) { }
+    /// <param name="blurred">Rozmyty obraz tapety, widoczny pod tłem kalendarza; null: bez rozmycia.</param>
+    public CalendarCanvas(DrawingContext dc, Size size, Rect area, DateTime today, CalendarOptions options, ImageBrush? blurred = null)
+        : this(dc, size, area, today, options, blurred, today) { }
 
-    private CalendarCanvas(DrawingContext dc, Size size, Rect area, DateTime today, CalendarOptions options, DateTime month)
+    private CalendarCanvas(DrawingContext dc, Size size, Rect area, DateTime today, CalendarOptions options,
+        ImageBrush? blurred, DateTime month)
     {
         _dc = dc;
         Size = size;
@@ -210,11 +216,21 @@ public sealed class CalendarCanvas
         _date = today;
         _today = options.MarkToday && _firstDay == new DateTime(today.Year, today.Month, 1) ? today.Day : 0;
         _options = options;
+        _blurred = blurred;
+
+        var style = options.Style ?? new CalendarStyle();
+        var text = style.TextColor;
+        TextBrush = Solid(text);
+        Muted = Solid(Color.FromArgb(0xC8, text.R, text.G, text.B));
+        HolidayBrush = Solid(style.HolidayColor);
+        SaturdayBrush = Solid(style.SaturdayColor);
+        _background = style.BackgroundColor;
+        _opacity = style.Opacity;
         Holidays = PolishHolidays.InMonth(month.Year, month.Month);
     }
 
     /// <summary>To samo płótno dla miesiąca odległego o podaną liczbę miesięcy.</summary>
-    public CalendarCanvas Month(int offset) => new(_dc, Size, Area, _date, _options, _firstDay.AddMonths(offset));
+    public CalendarCanvas Month(int offset) => new(_dc, Size, Area, _date, _options, _blurred, _firstDay.AddMonths(offset));
 
     /// <summary>Płótna dla wszystkich miesięcy tego roku.</summary>
     public CalendarCanvas[] YearMonths() => [.. Enumerable.Range(1, 12).Select(month => Month(month - _firstDay.Month))];
@@ -238,17 +254,18 @@ public sealed class CalendarCanvas
         }
     }
 
-    public Brush White { get; } = Solid(0xFF, 0xFF, 0xFF, 0xFF);
-    public Brush Muted { get; } = Solid(0xC8, 0xFF, 0xFF, 0xFF);
-    private static Brush Dark { get; } = Solid(0xFF, 0x10, 0x14, 0x1C);
-    private Brush Red { get; } = Solid(0xFF, 0xFF, 0x9A, 0x8A);
+    public Brush TextBrush { get; }
+    /// <summary>Kolor tekstu, ale słabszy: dla roku i nazw dni.</summary>
+    public Brush Muted { get; }
+    private SolidColorBrush HolidayBrush { get; }
+    private SolidColorBrush SaturdayBrush { get; }
 
     /// <summary>Kolumna dnia w tygodniu zaczynającym się w poniedziałek (0-6).</summary>
     private int ColumnOf(int day) => ((int)_firstDay.DayOfWeek + 6 + day - 1) % 7;
     public string WeekdayName(int day) => Weekdays[ColumnOf(day)];
-    public Brush DayBrush(int day) => IsRed(day) ? Red : ColumnOf(day) == 5 ? Muted : White;
-    public Brush LabelBrush(int day) => IsRed(day) ? Red : Muted;
-    private bool IsRed(int day) => ColumnOf(day) == 6 || (_options.MarkHolidays && Holidays.ContainsKey(day));
+    public Brush DayBrush(int day) => IsHoliday(day) ? HolidayBrush : ColumnOf(day) == 5 ? SaturdayBrush : TextBrush;
+    public Brush LabelBrush(int day) => IsHoliday(day) ? HolidayBrush : ColumnOf(day) == 5 ? SaturdayBrush : Muted;
+    private bool IsHoliday(int day) => ColumnOf(day) == 6 || (_options.MarkHolidays && Holidays.ContainsKey(day));
 
     private int Weeks => (ColumnOf(1) + Days + 6) / 7;
     public double GridHeight(double row) => (Weeks + 1) * row;
@@ -256,7 +273,7 @@ public sealed class CalendarCanvas
     public void Grid(double x, double y, double cell, double row, double fontSize)
     {
         for (int i = 0; i < 7; i++)
-            Text(Weekdays[i], fontSize * 0.78, FontWeights.Normal, i == 6 ? Red : Muted,
+            Text(Weekdays[i], fontSize * 0.78, FontWeights.Normal, i == 6 ? HolidayBrush : i == 5 ? SaturdayBrush : Muted,
                 x + (i + 0.5) * cell, y + row / 2, TextAlignment.Center);
 
         for (int day = 1; day <= Days; day++)
@@ -285,7 +302,7 @@ public sealed class CalendarCanvas
     public void HolidayLine(int day, double x, double centerY, double size)
     {
         Text(ShortDate(day), size, FontWeights.SemiBold, DayBrush(day), x, centerY, TextAlignment.Left);
-        Text(Holidays[day], size, FontWeights.Normal, White, x + size * 3.4, centerY, TextAlignment.Left);
+        Text(Holidays[day], size, FontWeights.Normal, TextBrush, x + size * 3.4, centerY, TextAlignment.Left);
     }
 
     /// <summary>Święta w jednym wierszu, jedno za drugim.</summary>
@@ -296,14 +313,14 @@ public sealed class CalendarCanvas
         {
             Text(ShortDate(day), size, FontWeights.SemiBold, DayBrush(day), x, centerY, TextAlignment.Left);
             x += size * 3.2;
-            Text(name, size, FontWeights.Normal, White, x, centerY, TextAlignment.Left);
-            x += Format(name, size, FontWeights.Normal, White).Width + gap;
+            Text(name, size, FontWeights.Normal, TextBrush, x, centerY, TextAlignment.Left);
+            x += Format(name, size, FontWeights.Normal, TextBrush).Width + gap;
         }
     }
 
     private string ShortDate(int day) => $"{day}.{_firstDay.Month:00}";
 
-    /// <summary>Rysuje numer dnia; dzisiejszy jako ciemny na jasnym kole.</summary>
+    /// <summary>Rysuje numer dnia; dzisiejszy stoi na kole w kolorze dnia.</summary>
     public void Day(int day, double size, double x, double centerY, TextAlignment align)
     {
         string text = $"{day}";
@@ -313,7 +330,8 @@ public sealed class CalendarCanvas
             return;
         }
 
-        var digits = Format(text, size, FontWeights.Bold, Dark);
+        var circle = DayBrush(day);
+        var digits = Format(text, size, FontWeights.Bold, ContrastTo(((SolidColorBrush)circle).Color));
         double left = align switch
         {
             TextAlignment.Center => x - digits.Width / 2,
@@ -326,7 +344,7 @@ public sealed class CalendarCanvas
         // wysokość wiersza obejmuje też miejsce na ogonki liter, więc jej środek leży gdzie indziej.
         var shape = digits.BuildGeometry(origin).Bounds;
         var center = new Point(shape.X + shape.Width / 2, shape.Y + shape.Height / 2);
-        _dc.DrawEllipse(IsRed(day) ? Red : White, null, center, size * 0.8, size * 0.8);
+        _dc.DrawEllipse(circle, null, center, size * 0.8, size * 0.8);
         _dc.DrawText(digits, origin);
     }
 
@@ -347,37 +365,51 @@ public sealed class CalendarCanvas
         new(text, Polish, FlowDirection.LeftToRight,
             new Typeface(Font, FontStyles.Normal, weight, FontStretches.Normal), size, brush, 1.0);
 
-    public void Panel(Rect rect, double radius, double opacity) =>
-        _dc.DrawRoundedRectangle(Solid((byte)(opacity * 255), 0x10, 0x14, 0x1C), null, rect, radius, radius);
-
-    public void Dim(double opacity) => Panel(new Rect(Size), 0, opacity);
-
-    /// <summary>Przyciemnienie narastające ku dołowi.</summary>
-    public void Shade(Rect rect)
+    public void Panel(Rect rect, double radius)
     {
-        var brush = new LinearGradientBrush(Color.FromArgb(0, 0, 0, 0), Color.FromArgb(0xC8, 0, 0, 0), 90);
-        brush.GradientStops.Insert(1, new GradientStop(Color.FromArgb(0xA0, 0, 0, 0), 0.5));
-        _dc.DrawRectangle(brush, null, rect);
+        if (_blurred != null) _dc.DrawRoundedRectangle(_blurred, null, rect, radius, radius);
+        _dc.DrawRoundedRectangle(Solid(BackgroundAt(_opacity)), null, rect, radius, radius);
     }
 
-    public void CornerShade(double width, double height)
+    /// <summary>Tło na całym ekranie.</summary>
+    public void Dim() => Panel(new Rect(Size), 0);
+
+    /// <summary>Tło narastające ku dołowi.</summary>
+    public void Shade(Rect rect) => Fade(rect, stops => new LinearGradientBrush(stops, 90), fromEdge: false);
+
+    /// <summary>Tło w lewym górnym rogu, zanikające ku środkowi ekranu.</summary>
+    public void CornerShade(double width, double height) => Fade(new Rect(0, 0, width, height), stops => new RadialGradientBrush(stops)
     {
-        var brush = new RadialGradientBrush
+        Center = new Point(0, 0), GradientOrigin = new Point(0, 0), RadiusX = 1, RadiusY = 1,
+    }, fromEdge: true);
+
+    private void Fade(Rect rect, Func<GradientStopCollection, Brush> gradient, bool fromEdge)
+    {
+        // Trzy punkty: pełne tło, połowa drogi i miejsce, w którym tło znika.
+        GradientStopCollection Stops(Color full, Color half, Color none) =>
+        [
+            new(full, fromEdge ? 0 : 1), new(half, 0.5), new(none, fromEdge ? 1 : 0),
+        ];
+
+        if (_blurred != null)
         {
-            Center = new Point(0, 0), GradientOrigin = new Point(0, 0), RadiusX = 1, RadiusY = 1,
-            GradientStops =
-            {
-                new GradientStop(Color.FromArgb(0xC8, 0, 0, 0), 0),
-                new GradientStop(Color.FromArgb(0xA0, 0, 0, 0), 0.5),
-                new GradientStop(Color.FromArgb(0, 0, 0, 0), 1),
-            },
-        };
-        _dc.DrawRectangle(brush, null, new Rect(0, 0, width, height));
+            _dc.PushOpacityMask(gradient(Stops(Colors.Black, Colors.Black, Colors.Transparent)));
+            _dc.DrawRectangle(_blurred, null, rect);
+            _dc.Pop();
+        }
+        // Bez krawędzi panelu tekst potrzebuje trochę mocniejszego tła.
+        _dc.DrawRectangle(gradient(Stops(BackgroundAt(_opacity * 1.3), BackgroundAt(_opacity * 1.05), BackgroundAt(0))), null, rect);
     }
 
-    private static SolidColorBrush Solid(byte a, byte r, byte g, byte b)
+    private Color BackgroundAt(double opacity) =>
+        Color.FromArgb((byte)(Math.Min(1, opacity) * 255), _background.R, _background.G, _background.B);
+
+    private static Brush ContrastTo(Color color) =>
+        0.299 * color.R + 0.587 * color.G + 0.114 * color.B > 140 ? Solid(Color.FromRgb(0x10, 0x14, 0x1C)) : Brushes.White;
+
+    private static SolidColorBrush Solid(Color color)
     {
-        var brush = new SolidColorBrush(Color.FromArgb(a, r, g, b));
+        var brush = new SolidColorBrush(color);
         brush.Freeze();
         return brush;
     }

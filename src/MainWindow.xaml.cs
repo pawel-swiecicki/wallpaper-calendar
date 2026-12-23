@@ -2,7 +2,9 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using Microsoft.Win32;
 
 namespace WallpaperCalendar;
@@ -25,6 +27,11 @@ public partial class MainWindow : Window
     private string? _imagePath;
     private BitmapSource? _image;
     private bool _updating;
+    private CalendarStyle _style;
+    private (BitmapSource Image, Monitor Monitor, BitmapSource Result)? _background;
+    private DispatcherOperation? _pendingPreview;
+    // Miniatury odświeżają się po chwili bez zmian, żeby suwaki działały płynnie.
+    private readonly DispatcherTimer _thumbnailTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
 
     public MainWindow()
     {
@@ -37,8 +44,12 @@ public partial class MainWindow : Window
         DailyBox.IsChecked = settings.Daily;
         HolidaysBox.IsChecked = settings.MarkHolidays;
         HolidayListBox.IsChecked = settings.ListHolidays;
+        _style = settings.Style ?? new CalendarStyle();
+        ShowStyle();
         LoadMonitors();
         _updating = false;
+
+        _thumbnailTimer.Tick += (_, _) => UpdatePreview();
 
         if (File.Exists(settings.ImagePath)) Loaded += async (_, _) => await OpenImage(settings.ImagePath);
     }
@@ -98,18 +109,73 @@ public partial class MainWindow : Window
         if (!_updating) UpdatePreview();
     }
 
+    private void OnChooseColor(object sender, RoutedEventArgs e)
+    {
+        Color? Choose(Color current) => ColorDialog.Show(this, current);
+
+        if (sender == TextButton && Choose(_style.TextColor) is { } text)
+            _style = _style with { Text = CalendarStyle.ToHex(text) };
+        else if (sender == HolidayButton && Choose(_style.HolidayColor) is { } holiday)
+            _style = _style with { Holiday = CalendarStyle.ToHex(holiday) };
+        else if (sender == SaturdayButton && Choose(_style.SaturdayColor) is { } saturday)
+            _style = _style with { Saturday = CalendarStyle.ToHex(saturday) };
+        else if (sender == BackgroundButton && Choose(_style.BackgroundColor) is { } background)
+            _style = _style with { Background = CalendarStyle.ToHex(background) };
+        else return;
+
+        ShowStyle();
+        UpdatePreview();
+    }
+
+    private void OnResetStyle(object sender, RoutedEventArgs e)
+    {
+        _style = new CalendarStyle();
+        ShowStyle();
+        UpdatePreview();
+    }
+
+    private void OnStyleSliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_updating || !IsInitialized) return;
+        _style = _style with { Transparency = (int)TransparencySlider.Value, Blur = (int)BlurSlider.Value };
+
+        // Podczas przeciągania rysowany jest tylko najnowszy stan.
+        if (_pendingPreview is not { Status: DispatcherOperationStatus.Pending })
+            _pendingPreview = Dispatcher.BeginInvoke(DispatcherPriority.Background, () => UpdatePreview(thumbnails: false));
+        _thumbnailTimer.Stop();
+        _thumbnailTimer.Start();
+    }
+
+    /// <summary>Pokazuje bieżący wygląd na przyciskach i suwakach.</summary>
+    private void ShowStyle()
+    {
+        bool updating = _updating;
+        _updating = true;
+        TextSwatch.Background = new SolidColorBrush(_style.TextColor);
+        HolidaySwatch.Background = new SolidColorBrush(_style.HolidayColor);
+        SaturdaySwatch.Background = new SolidColorBrush(_style.SaturdayColor);
+        BackgroundSwatch.Background = new SolidColorBrush(_style.BackgroundColor);
+        TransparencySlider.Value = _style.Transparency;
+        BlurSlider.Value = _style.Blur;
+        _updating = updating;
+    }
+
     private ScreenSettings ReadScreenSettings(CalendarTemplate template) => new(_imagePath ?? "", template.Id,
-        DailyBox.IsChecked == true, HolidaysBox.IsChecked == true, HolidayListBox.IsChecked == true);
+        DailyBox.IsChecked == true, HolidaysBox.IsChecked == true, HolidayListBox.IsChecked == true, _style);
 
     private void UpdatePreview(bool thumbnails = true)
     {
         if (_image == null || MonitorBox.SelectedItem is not MonitorItem { Monitors.Count: > 0 } target) return;
         var monitor = target.Monitors.FirstOrDefault(m => m.IsPrimary) ?? target.Monitors[0];
 
+        // Podgląd i miniatury powstają z pomniejszonego tła, a nie za każdym razem z pełnego zdjęcia.
+        if (_background is not { } cached || cached.Image != _image || cached.Monitor != monitor)
+            _background = cached = (_image, monitor, RenderScaled(_image, null, monitor, PreviewSize));
+
         if (thumbnails)
         {
-            // Miniatury powstają z jednego pomniejszonego tła, a nie za każdym razem z pełnego zdjęcia.
-            var background = RenderScaled(_image, null, monitor, ThumbnailSize);
+            _thumbnailTimer.Stop();
+            var background = RenderScaled(cached.Result, null, monitor, ThumbnailSize);
             int selected = TemplateList.SelectedIndex;
             _updating = true;
             TemplateList.ItemsSource = CalendarTemplates.All
@@ -119,7 +185,7 @@ public partial class MainWindow : Window
         }
 
         if (TemplateList.SelectedItem is TemplateItem item)
-            Preview.Source = RenderScaled(_image, item.Template, monitor, PreviewSize);
+            Preview.Source = RenderScaled(cached.Result, item.Template, monitor, PreviewSize);
         StatusText.Text = "";
     }
 
@@ -159,7 +225,7 @@ public partial class MainWindow : Window
     private void SetBusy(bool busy)
     {
         ChooseButton.IsEnabled = TemplateList.IsEnabled = MonitorBox.IsEnabled = DailyBox.IsEnabled =
-            HolidaysBox.IsEnabled = HolidayListBox.IsEnabled = !busy;
+            HolidaysBox.IsEnabled = HolidayListBox.IsEnabled = StylePanel.IsEnabled = !busy;
         ApplyButton.IsEnabled = !busy && _image != null;
         Cursor = busy ? Cursors.Wait : null;
     }
