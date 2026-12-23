@@ -1,0 +1,8 @@
+# Wyniki budowania
+bin/
+obj/
+/app/
+
+# Ustawienia edytorów
+.vs/
+*.user
