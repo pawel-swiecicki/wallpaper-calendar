@@ -6,13 +6,14 @@ Mała aplikacja dla Windows, która rysuje kalendarz bieżącego miesiąca na wy
 
 ## Co potrafi
 
-- Sześć szablonów o różnym położeniu i układzie, z podglądem na wybranym obrazie.
+- Osiem szablonów o różnym położeniu i układzie, z podglądem na wybranym obrazie.
+- Widok jednego miesiąca, trzech miesięcy (poprzedni, bieżący i następny) albo całego roku.
 - Obsługa wielu ekranów: jedna tapeta na wszystkich albo osobny obraz i szablon na każdym.
 - Codzienne odświeżanie: zaznacza dzisiejszy dzień, a z nowym miesiącem rysuje nowy kalendarz.
 - Polskie święta ustawowo wolne od pracy na czerwono, także ruchome.
 - Lista świąt z datami i nazwami.
 
-![Sześć szablonów kalendarza](docs/szablony.jpg)
+![Osiem szablonów kalendarza](docs/szablony.jpg)
 
 ## Wymagania
 

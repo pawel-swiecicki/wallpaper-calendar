@@ -27,8 +27,7 @@ public static class PolishHolidays
 
         var result = new SortedDictionary<int, string>();
         foreach (var (date, name) in all.Where(h => h.Date.Month == month))
-            // Dwa święta mogą wypaść tego samego dnia.
-            result[date.Day] = result.TryGetValue(date.Day, out var other) ? $"{other}, {name}" : name;
+            result.Add(date.Day, name); // żadne dwa święta nie mogą wypaść tego samego dnia
         return result;
     }
 

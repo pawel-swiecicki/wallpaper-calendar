@@ -21,6 +21,8 @@ public static class CalendarTemplates
         new("srodek", "Duży na środku", Center),
         new("rog", "Lekki w lewym górnym rogu", Corner),
         new("kolumna", "Kolumna dni po lewej", Column),
+        new("trzy", "Trzy miesiące na dole", ThreeMonths),
+        new("rok", "Cały rok", FullYear),
     ];
 
     private static void Card(CalendarCanvas c)
@@ -116,6 +118,70 @@ public static class CalendarTemplates
                 c.Text(name, size * 0.85, FontWeights.Normal, c.White, x + 122 * u, y, TextAlignment.Left);
         }
     }
+
+    private static void ThreeMonths(CalendarCanvas c)
+    {
+        CalendarCanvas[] months = [c.Month(-1), c, c.Month(1)];
+        // Na wąskich ekranach całość jest pomniejszana, żeby zmieściła się na szerokość.
+        double u = Math.Min(c.Unit, c.Area.Width * 0.94 / 1154);
+        double cell = 46 * u, row = 38 * u, pad = 40 * u, gap = 54 * u, title = 58 * u;
+        double w = 3 * 7 * cell + 2 * gap + 2 * pad;
+        double grid = months.Max(m => m.GridHeight(row)), list = months.Max(m => m.HolidayListHeight(26 * u, 14 * u));
+        double h = title + grid + list + 2 * pad;
+        double left = c.Area.Left + (c.Area.Width - w) / 2, y = c.Area.Bottom - h - 40 * u;
+
+        c.Panel(new Rect(left, y, w, h), 22 * u, 0.62);
+        for (int i = 0; i < months.Length; i++)
+        {
+            var month = months[i];
+            double x = left + pad + i * (7 * cell + gap);
+            month.Text($"{month.MonthName} {month.Year}", 25 * u, month == c ? FontWeights.SemiBold : FontWeights.Normal,
+                month == c ? c.White : c.Muted, x + 12 * u, y + pad + 16 * u, TextAlignment.Left);
+            month.Grid(x, y + pad + title, cell, row, 18 * u);
+            month.HolidayList(x + 12 * u, y + pad + title + grid + 14 * u, 26 * u, 16 * u);
+        }
+    }
+
+    private static void FullYear(CalendarCanvas c)
+    {
+        var months = c.YearMonths();
+        bool portrait = c.Area.Height > c.Area.Width;
+        int columns = portrait ? 3 : 4, rows = 12 / columns;
+        int holidays = months.Sum(m => m.HolidayListHeight(1, 0) > 0 ? m.Holidays.Count : 0);
+
+        // Wymiary w jednostkach; lista świąt stoi obok miesięcy, a na ekranie pionowym pod nimi.
+        const double cell = 38, row = 31, name = 40, gapX = 54, gapY = 24, heading = 96, listRow = 36;
+        double monthW = 7 * cell, monthH = name + 7 * row;
+        double yearW = columns * monthW + (columns - 1) * gapX, yearH = heading + rows * monthH + (rows - 1) * gapY;
+        int listRows = portrait ? (holidays + 1) / 2 : holidays;
+        double w = yearW + (holidays > 0 && !portrait ? gapX + 290 : 0);
+        double h = yearH + (holidays > 0 && portrait ? 40 + listRows * listRow : 0);
+
+        double u = Math.Min(c.Unit, Math.Min(c.Area.Width * 0.95 / w, c.Area.Height * 0.95 / h));
+        double left = c.Area.Left + (c.Area.Width - w * u) / 2, top = c.Area.Top + (c.Area.Height - h * u) / 2;
+
+        c.Dim(0.62);
+        c.Text(c.Year, 62 * u, FontWeights.Light, c.White, left + 10 * u, top + 34 * u, TextAlignment.Left);
+        for (int i = 0; i < months.Length; i++)
+        {
+            double x = left + i % columns * (monthW + gapX) * u;
+            double y = top + (heading + i / columns * (monthH + gapY)) * u;
+            c.Text(months[i].MonthName, 21 * u, FontWeights.SemiBold, c.White, x + 10 * u, y + 14 * u, TextAlignment.Left);
+            months[i].Grid(x, y + name * u, cell * u, row * u, 16.5 * u);
+        }
+
+        int index = 0;
+        foreach (var month in months.Where(m => m.HolidayListHeight(1, 0) > 0))
+        {
+            foreach (int day in month.Holidays.Keys)
+            {
+                double x = portrait ? left + (10 + index / listRows * (yearW / 2)) * u : left + (yearW + gapX) * u;
+                double y = portrait ? top + (yearH + 40 + index % listRows * listRow) * u : top + (heading + index * listRow) * u;
+                month.HolidayLine(day, x, y + 14 * u, 17 * u);
+                index++;
+            }
+        }
+    }
 }
 
 /// <summary>Dane miesiąca i wspólne elementy rysunku, z których korzystają szablony.</summary>
@@ -126,21 +192,32 @@ public sealed class CalendarCanvas
     private static readonly FontFamily Font = new("Segoe UI Variable Display, Segoe UI");
 
     private readonly DrawingContext _dc;
+    private readonly DateTime _date;
     private readonly DateTime _firstDay;
     private readonly CalendarOptions _options;
     private readonly int _today; // 0: bez zaznaczenia
 
     public CalendarCanvas(DrawingContext dc, Size size, Rect area, DateTime today, CalendarOptions options)
+        : this(dc, size, area, today, options, today) { }
+
+    private CalendarCanvas(DrawingContext dc, Size size, Rect area, DateTime today, CalendarOptions options, DateTime month)
     {
         _dc = dc;
         Size = size;
         Area = area;
-        _firstDay = new DateTime(today.Year, today.Month, 1);
-        Days = DateTime.DaysInMonth(today.Year, today.Month);
-        _today = options.MarkToday ? today.Day : 0;
+        _firstDay = new DateTime(month.Year, month.Month, 1);
+        Days = DateTime.DaysInMonth(month.Year, month.Month);
+        _date = today;
+        _today = options.MarkToday && _firstDay == new DateTime(today.Year, today.Month, 1) ? today.Day : 0;
         _options = options;
-        Holidays = PolishHolidays.InMonth(today.Year, today.Month);
+        Holidays = PolishHolidays.InMonth(month.Year, month.Month);
     }
+
+    /// <summary>To samo płótno dla miesiąca odległego o podaną liczbę miesięcy.</summary>
+    public CalendarCanvas Month(int offset) => new(_dc, Size, Area, _date, _options, _firstDay.AddMonths(offset));
+
+    /// <summary>Płótna dla wszystkich miesięcy tego roku.</summary>
+    public CalendarCanvas[] YearMonths() => [.. Enumerable.Range(1, 12).Select(month => Month(month - _firstDay.Month))];
 
     public Size Size { get; }
     /// <summary>Część ekranu, której nie zasłania pasek zadań.</summary>
@@ -197,12 +274,18 @@ public sealed class CalendarCanvas
     public void HolidayList(double x, double y, double row, double size)
     {
         if (!_options.ListHolidays) return;
-        foreach (var (day, name) in Holidays)
+        foreach (int day in Holidays.Keys)
         {
-            Text(ShortDate(day), size, FontWeights.SemiBold, DayBrush(day), x, y + row / 2, TextAlignment.Left);
-            Text(name, size, FontWeights.Normal, White, x + size * 3.4, y + row / 2, TextAlignment.Left);
+            HolidayLine(day, x, y + row / 2, size);
             y += row;
         }
+    }
+
+    /// <summary>Jeden wiersz listy: data i nazwa święta z podanego dnia.</summary>
+    public void HolidayLine(int day, double x, double centerY, double size)
+    {
+        Text(ShortDate(day), size, FontWeights.SemiBold, DayBrush(day), x, centerY, TextAlignment.Left);
+        Text(Holidays[day], size, FontWeights.Normal, White, x + size * 3.4, centerY, TextAlignment.Left);
     }
 
     /// <summary>Święta w jednym wierszu, jedno za drugim.</summary>
