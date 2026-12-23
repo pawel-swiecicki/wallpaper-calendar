@@ -30,7 +30,7 @@ public partial class MainWindow : Window
     private CalendarStyle _style;
     private (BitmapSource Image, Monitor Monitor, BitmapSource Result)? _background;
     private DispatcherOperation? _pendingPreview;
-    // Miniatury odświeżają się po chwili bez zmian, żeby suwaki działały płynnie.
+    // Miniatury odświeżają się po chwili bez zmian, żeby podgląd nadążał za wybierakiem.
     private readonly DispatcherTimer _thumbnailTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
 
     public MainWindow()
@@ -49,7 +49,7 @@ public partial class MainWindow : Window
         LoadMonitors();
         _updating = false;
 
-        _thumbnailTimer.Tick += (_, _) => UpdatePreview();
+        _thumbnailTimer.Tick += (_, _) => { _thumbnailTimer.Stop(); UpdatePreview(); };
 
         if (File.Exists(settings.ImagePath)) Loaded += async (_, _) => await OpenImage(settings.ImagePath);
     }
@@ -111,33 +111,41 @@ public partial class MainWindow : Window
 
     private void OnChooseColor(object sender, RoutedEventArgs e)
     {
-        Color? Choose(Color current) => ColorDialog.Show(this, current);
-
-        if (sender == TextButton && Choose(_style.TextColor) is { } text)
-            _style = _style with { Text = CalendarStyle.ToHex(text) };
-        else if (sender == HolidayButton && Choose(_style.HolidayColor) is { } holiday)
-            _style = _style with { Holiday = CalendarStyle.ToHex(holiday) };
-        else if (sender == SaturdayButton && Choose(_style.SaturdayColor) is { } saturday)
-            _style = _style with { Saturday = CalendarStyle.ToHex(saturday) };
-        else if (sender == BackgroundButton && Choose(_style.BackgroundColor) is { } background)
-            _style = _style with { Background = CalendarStyle.ToHex(background) };
-        else return;
-
-        ShowStyle();
-        UpdatePreview();
+        var original = _style;
+        if (sender == TextButton)
+            Choose("Kolor tekstu", new(original.TextColor), c => original with { Text = CalendarStyle.ToHex(c.Color) });
+        else if (sender == HolidayButton)
+            Choose("Kolor niedziel i świąt", new(original.HolidayColor), c => original with { Holiday = CalendarStyle.ToHex(c.Color) });
+        else if (sender == SaturdayButton)
+            Choose("Kolor sobót", new(original.SaturdayColor), c => original with { Saturday = CalendarStyle.ToHex(c.Color) });
+        else
+            Choose("Tło kalendarza", new(original.BackgroundColor, original.Transparency, original.Blur), c => original with
+            {
+                Background = CalendarStyle.ToHex(c.Color), Transparency = c.Transparency, Blur = c.Blur,
+            }, backdrop: true);
     }
 
-    private void OnResetStyle(object sender, RoutedEventArgs e)
+    /// <summary>Otwiera wybierak. Zmiany widać od razu na podglądzie, a anulowanie je cofa.</summary>
+    private void Choose(string title, PickedColor initial, Func<PickedColor, CalendarStyle> apply, bool backdrop = false)
     {
-        _style = new CalendarStyle();
-        ShowStyle();
-        UpdatePreview();
+        var original = _style;
+        var picker = new ColorPicker(title, initial, backdrop, picked => SetStyle(apply(picked))) { Owner = this };
+
+        // Okno staje nad listą szablonów, żeby nie zasłaniać podglądu.
+        var corner = PresentationSource.FromVisual(this)!.CompositionTarget.TransformFromDevice.Transform(TemplateList.PointToScreen(new Point()));
+        picker.Left = corner.X + TemplateList.ActualWidth - picker.Width;
+        picker.Top = corner.Y;
+
+        if (picker.ShowDialog() != true) SetStyle(original);
     }
 
-    private void OnStyleSliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    private void OnResetStyle(object sender, RoutedEventArgs e) => SetStyle(new CalendarStyle());
+
+    private void SetStyle(CalendarStyle style)
     {
-        if (_updating || !IsInitialized) return;
-        _style = _style with { Transparency = (int)TransparencySlider.Value, Blur = (int)BlurSlider.Value };
+        if (style == _style) return;
+        _style = style;
+        ShowStyle();
 
         // Podczas przeciągania rysowany jest tylko najnowszy stan.
         if (_pendingPreview is not { Status: DispatcherOperationStatus.Pending })
@@ -146,18 +154,13 @@ public partial class MainWindow : Window
         _thumbnailTimer.Start();
     }
 
-    /// <summary>Pokazuje bieżący wygląd na przyciskach i suwakach.</summary>
+    /// <summary>Pokazuje bieżący wygląd na przyciskach.</summary>
     private void ShowStyle()
     {
-        bool updating = _updating;
-        _updating = true;
         TextSwatch.Background = new SolidColorBrush(_style.TextColor);
         HolidaySwatch.Background = new SolidColorBrush(_style.HolidayColor);
         SaturdaySwatch.Background = new SolidColorBrush(_style.SaturdayColor);
         BackgroundSwatch.Background = new SolidColorBrush(_style.BackgroundColor);
-        TransparencySlider.Value = _style.Transparency;
-        BlurSlider.Value = _style.Blur;
-        _updating = updating;
     }
 
     private ScreenSettings ReadScreenSettings(CalendarTemplate template) => new(_imagePath ?? "", template.Id,

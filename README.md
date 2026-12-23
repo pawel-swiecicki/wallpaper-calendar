@@ -12,7 +12,7 @@ Mała aplikacja dla Windows, która rysuje kalendarz bieżącego miesiąca na wy
 - Codzienne odświeżanie: zaznacza dzisiejszy dzień, a z nowym miesiącem rysuje nowy kalendarz.
 - Polskie święta ustawowo wolne od pracy w osobnym kolorze, także ruchome.
 - Lista świąt z datami i nazwami.
-- Własne kolory tekstu, niedziel i świąt, sobót oraz tła, a także przezroczystość i rozmycie tła.
+- Własne kolory tekstu, niedziel i świąt, sobót oraz tła, a także przezroczystość i rozmycie tła. Wybierak kolorów ma pipetę, która pobiera kolor z dowolnego miejsca na ekranie.
 
 ![Osiem szablonów kalendarza](docs/szablony.jpg)
 

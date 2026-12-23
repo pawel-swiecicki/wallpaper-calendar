@@ -1,0 +1,106 @@
+<Window x:Class="WallpaperCalendar.ColorPicker"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="318" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="Manual"
+        PreviewKeyDown="OnPreviewKeyDown">
+    <StackPanel Margin="16" Width="270" HorizontalAlignment="Center">
+        <UserControl x:Name="Shade" Height="170" Focusable="True" Cursor="Cross" AutomationProperties.Name="Nasycenie i jasność, strzałki zmieniają wartość"
+                     MouseLeftButtonDown="OnAreaDown" MouseMove="OnAreaMove" MouseLeftButtonUp="OnAreaUp" KeyDown="OnAreaKey">
+            <Grid>
+                <Border x:Name="HueFill" CornerRadius="6"/>
+                <Border CornerRadius="6">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#FFFFFFFF" Offset="0"/>
+                            <GradientStop Color="#00FFFFFF" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <Border CornerRadius="6">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#00000000" Offset="0"/>
+                            <GradientStop Color="#FF000000" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <Canvas>
+                    <Grid x:Name="ShadeThumb" Width="18" Height="18" Margin="-9">
+                        <Ellipse Stroke="Black" StrokeThickness="4" Opacity="0.5"/>
+                        <Ellipse Stroke="White" StrokeThickness="2" Margin="1"/>
+                    </Grid>
+                </Canvas>
+            </Grid>
+        </UserControl>
+
+        <UserControl x:Name="Hue" Height="18" Margin="0,14,0,0" Focusable="True" Cursor="Hand" AutomationProperties.Name="Odcień, strzałki zmieniają wartość"
+                     MouseLeftButtonDown="OnAreaDown" MouseMove="OnAreaMove" MouseLeftButtonUp="OnAreaUp" KeyDown="OnAreaKey">
+            <Grid>
+                <Border CornerRadius="6" Margin="0,2">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#FF0000" Offset="0"/>
+                            <GradientStop Color="#FFFF00" Offset="0.1667"/>
+                            <GradientStop Color="#00FF00" Offset="0.3333"/>
+                            <GradientStop Color="#00FFFF" Offset="0.5"/>
+                            <GradientStop Color="#0000FF" Offset="0.6667"/>
+                            <GradientStop Color="#FF00FF" Offset="0.8333"/>
+                            <GradientStop Color="#FF0000" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <Canvas>
+                    <Grid x:Name="HueThumb" Width="18" Height="18" Margin="-9,0">
+                        <Ellipse Stroke="Black" StrokeThickness="4" Opacity="0.5"/>
+                        <Ellipse Stroke="White" StrokeThickness="2" Margin="1"/>
+                    </Grid>
+                </Canvas>
+            </Grid>
+        </UserControl>
+
+        <DockPanel Margin="0,14,0,0">
+            <Button x:Name="EyedropperButton" DockPanel.Dock="Right" Click="OnEyedropper" ToolTip="Pobierz kolor z dowolnego miejsca na ekranie"
+                    AutomationProperties.Name="Pipeta">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xEF3C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center"/>
+                    <AccessText Text="_Pipeta" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Border x:Name="Current" Width="32" CornerRadius="4" BorderThickness="1" BorderBrush="Gray"/>
+            <TextBox x:Name="HexBox" Margin="8,0" MaxLength="7" VerticalContentAlignment="Center" TextChanged="OnHexChanged" LostFocus="OnHexLostFocus"
+                     AutomationProperties.Name="Kod koloru, na przykład #FF9A8A"/>
+        </DockPanel>
+
+        <TextBlock x:Name="PickHint" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"
+                   Text="Kliknij kolor na ekranie. Prawy przycisk myszy lub Esc przerywa."/>
+
+        <Grid x:Name="BackdropPanel" Margin="0,14,0,0" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="40"/>
+            </Grid.ColumnDefinitions>
+            <Label Content="P_rzezroczystość:" Target="{Binding ElementName=TransparencySlider}" VerticalAlignment="Center"/>
+            <Slider x:Name="TransparencySlider" Grid.Column="1" Margin="8,0" Maximum="100" SmallChange="1" LargeChange="10"
+                    IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center"
+                    ValueChanged="OnSliderChanged" AutomationProperties.Name="Przezroczystość tła"/>
+            <TextBlock Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right"
+                       Text="{Binding Value, ElementName=TransparencySlider, StringFormat={}{0:0}%}"/>
+            <Label Grid.Row="1" Content="Roz_mycie:" Target="{Binding ElementName=BlurSlider}" VerticalAlignment="Center"/>
+            <Slider x:Name="BlurSlider" Grid.Row="1" Grid.Column="1" Margin="8,0" Maximum="100" SmallChange="1" LargeChange="10"
+                    IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center"
+                    ValueChanged="OnSliderChanged" AutomationProperties.Name="Rozmycie tła"/>
+            <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right"
+                       Text="{Binding Value, ElementName=BlurSlider, StringFormat={}{0:0}%}"/>
+        </Grid>
+
+        <UniformGrid Columns="2" Margin="0,18,0,0">
+            <Button Content="OK" IsDefault="True" Margin="0,0,4,0" HorizontalAlignment="Stretch" Click="OnAccept"/>
+            <Button Content="Anuluj" IsCancel="True" Margin="4,0,0,0" HorizontalAlignment="Stretch"/>
+        </UniformGrid>
+    </StackPanel>
+</Window>
